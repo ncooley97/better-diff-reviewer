@@ -13,13 +13,15 @@ export const INBOX_CATEGORIES = {
 
 export type InboxCategory = (typeof INBOX_CATEGORIES)[keyof typeof INBOX_CATEGORIES];
 
+export type PullRequestState = 'open' | 'closed';
+
 export interface PullRequestSummary {
   id: number;
   nodeId: string;
   number: number;
   title: string;
   url: string;
-  state: string;
+  state: PullRequestState;
   authorLogin: string;
   repoOwner: string;
   repoName: string;

@@ -1,6 +1,6 @@
 import { graphql } from '@octokit/graphql';
 import { Octokit } from '@octokit/rest';
-import { ChangedFile, DraftReviewComment, PullRequestSummary, ReviewEvent } from '../types';
+import { ChangedFile, DraftReviewComment, PullRequestSummary, PullRequestState, ReviewEvent } from '../types';
 
 interface SearchIssueItem {
   id: number;
@@ -55,7 +55,7 @@ export class GitHubClient {
       number: data.number,
       title: data.title,
       url: data.html_url,
-      state: data.state,
+      state: data.state as PullRequestState,
       authorLogin: data.user?.login ?? 'unknown',
       repoOwner: owner,
       repoName: repo,
@@ -265,7 +265,7 @@ export class GitHubClient {
       number: item.number,
       title: item.title,
       url: item.html_url,
-      state: item.state,
+      state: item.state as PullRequestState,
       authorLogin: item.user?.login ?? 'unknown',
       repoOwner: owner,
       repoName: name,

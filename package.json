@@ -1,0 +1,211 @@
+{
+  "name": "better-diff-reviewer",
+  "displayName": "Better Diff Reviewer",
+  "description": "Review GitHub pull requests in Cursor with native diffs, inline comments, and review submission",
+  "version": "0.1.0",
+  "publisher": "better-diff-reviewer",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:betterDiffReviewer.inbox",
+    "onView:betterDiffReviewer.files",
+    "onCommand:betterDiffReviewer.signIn",
+    "onCommand:betterDiffReviewer.refresh",
+    "onCommand:betterDiffReviewer.openPr",
+    "onCommand:betterDiffReviewer.submitReview",
+    "onCommand:betterDiffReviewer.nextFile",
+    "onCommand:betterDiffReviewer.markFileViewed"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "betterDiffReviewer",
+          "title": "PR Review",
+          "icon": "media/pr-review.svg"
+        }
+      ]
+    },
+    "views": {
+      "betterDiffReviewer": [
+        {
+          "id": "betterDiffReviewer.inbox",
+          "name": "Inbox"
+        },
+        {
+          "id": "betterDiffReviewer.files",
+          "name": "Changed Files",
+          "when": "betterDiffReviewer.reviewActive"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "betterDiffReviewer.signIn",
+        "title": "Sign in to GitHub",
+        "icon": "$(account)"
+      },
+      {
+        "command": "betterDiffReviewer.refresh",
+        "title": "Refresh PR Inbox",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "betterDiffReviewer.openPr",
+        "title": "Open PR for Review"
+      },
+      {
+        "command": "betterDiffReviewer.submitReview",
+        "title": "Submit PR Review",
+        "icon": "$(check)"
+      },
+      {
+        "command": "betterDiffReviewer.nextFile",
+        "title": "Next Changed File",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "betterDiffReviewer.markFileViewed",
+        "title": "Mark File as Viewed",
+        "icon": "$(check)"
+      },
+      {
+        "command": "betterDiffReviewer.showPrDetails",
+        "title": "Show PR Details"
+      },
+      {
+        "command": "betterDiffReviewer.openChangedFile",
+        "title": "Open Changed File"
+      },
+      {
+        "command": "betterDiffReviewer.deleteDraftComment",
+        "title": "Delete Draft Comment",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "betterDiffReviewer.submitDraftComment",
+        "title": "Add Review Comment"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "betterDiffReviewer.refresh",
+          "when": "view == betterDiffReviewer.inbox",
+          "group": "navigation"
+        },
+        {
+          "command": "betterDiffReviewer.signIn",
+          "when": "view == betterDiffReviewer.inbox",
+          "group": "navigation"
+        },
+        {
+          "command": "betterDiffReviewer.submitReview",
+          "when": "view == betterDiffReviewer.files",
+          "group": "navigation"
+        },
+        {
+          "command": "betterDiffReviewer.nextFile",
+          "when": "view == betterDiffReviewer.files",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "betterDiffReviewer.markFileViewed",
+          "when": "view == betterDiffReviewer.files && viewItem == changedFile",
+          "group": "inline"
+        }
+      ],
+      "comments/commentThread/title": [
+        {
+          "command": "betterDiffReviewer.deleteDraftComment",
+          "group": "navigation",
+          "when": "commentController == better-diff-reviewer && commentThread =~ /^draft-/"
+        }
+      ],
+      "comments/commentThread/context": [
+        {
+          "command": "betterDiffReviewer.submitDraftComment",
+          "group": "inline@1",
+          "when": "commentController == better-diff-reviewer"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "betterDiffReviewer.nextFile",
+        "key": "alt+]",
+        "when": "betterDiffReviewer.reviewActive"
+      },
+      {
+        "command": "betterDiffReviewer.submitReview",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "betterDiffReviewer.reviewActive"
+      }
+    ],
+    "configuration": {
+      "title": "Better Diff Reviewer",
+      "properties": {
+        "betterDiffReviewer.pollIntervalSeconds": {
+          "type": "number",
+          "default": 90,
+          "minimum": 30,
+          "description": "How often to refresh the PR inbox (seconds)."
+        },
+        "betterDiffReviewer.worktreeDirectory": {
+          "type": "string",
+          "default": "",
+          "description": "Directory for PR git worktrees. Defaults to a folder next to the repo."
+        },
+        "betterDiffReviewer.inboxMode": {
+          "type": "string",
+          "enum": [
+            "global",
+            "workspace",
+            "both"
+          ],
+          "default": "both",
+          "description": "Which PR inbox queries to show."
+        },
+        "betterDiffReviewer.customQueries": {
+          "type": "array",
+          "default": [],
+          "description": "Additional GitHub search queries. Each item: { \"label\": \"...\", \"query\": \"is:open is:pr ...\" }",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "query": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "@octokit/graphql": "^8.0.1",
+    "@octokit/rest": "^21.0.0"
+  }
+}
